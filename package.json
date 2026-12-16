@@ -10,6 +10,7 @@
     "start": "node scripts/serve.mjs",
     "dev": "npm run dev --prefix rhwp-studio -- --port 7810",
     "test": "node tests/save-failures.mjs",
+    "test:unit": "node --experimental-strip-types --test tests/writing.test.mjs tests/draft.test.mjs tests/reply.test.mjs tests/analysis.test.mjs",
     "test:e2e": "node tests/browser-smoke.mjs",
     "corpus:fetch": "python3 scripts/fetch-corpus.py",
     "test:office-unit": "cd rhwp-studio && RHWP_CORE_ROOT=../output/phase4/core node --experimental-strip-types --test tests/find-replace-undo.test.ts tests/*numbering*.test.ts tests/*style*.test.ts",

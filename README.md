@@ -8,7 +8,11 @@ HWP·HWPX 문서를 열어 고치고, 실무 서식으로 새 공문을 만들�
 
 **[바로 쓰기 → moonyth.app/tools/moageul](https://moonyth.app/tools/moageul)** · 설치·가입 없음 · Chrome·Edge 데스크톱 권장
 
-<!-- 데모 GIF: 최종 단계에서 docs/demo.gif 추가 -->
+**한국어** · [English](README.en.md)
+
+![받은 공문을 열어 요청 사항과 기한을 찾고, 회신 공문을 새 문서로 여는 과정](docs/demo.gif)
+
+*받은 공문 열기 → 요청 사항·제출 기한 찾기 → 회신 초안 → 새 문서. 데모는 WebGPU 없이 기본 회신 서식으로 진행했고, 연습용 가상 공문을 썼습니다.*
 
 ## 무엇을 하나요
 
@@ -22,7 +26,7 @@ HWP·HWPX 문서를 열어 고치고, 실무 서식으로 새 공문을 만들�
 | 공문 교정 | 선택한 문단의 표현을 고칠 제안과 이유를 보여 주고, 고른 항목만 적용합니다 |
 | 탐색·누름틀 | 쪽·제목·책갈피 이동, 빈 누름틀만 골라 보기 |
 
-자세한 사용법은 [docs/usage.md](docs/usage.md)에 있습니다.
+자세한 사용법은 [docs/usage.md](docs/usage.md), 되는 것과 안 되는 것은 [docs/supported-features.md](docs/supported-features.md), 다음 계획은 [docs/roadmap.md](docs/roadmap.md)에 있습니다.
 
 ## rhwp와의 관계
 
@@ -61,7 +65,7 @@ npm start         # 별도 터미널에서 유지
 npm run test:e2e  # 실제 빌드에서 열기·수정·다운로드·재열기
 ```
 
-브라우저 테스트는 `CHROME_PATH`로 Chrome 위치를 지정할 수 있습니다. 공공기관 공개 문서 56개로 한 호환성 검사는 `npm run corpus:fetch` 후 `npm run test:corpus`로 재현합니다. 단계별 검증 기록은 [docs/reports/](docs/reports/)에 있습니다.
+브라우저 테스트는 `CHROME_PATH`로 Chrome 위치를 지정할 수 있습니다. 공공기관 공개 문서 56개로 한 호환성 검사는 `npm run corpus:fetch` 후 `npm run test:corpus`로 재현합니다. 단계별 검증 기록은 [docs/reports/](docs/reports/)에 있습니다. 데모 GIF는 `scripts/make-demo.mjs`와 `scripts/make-demo-gif.sh`로 다시 만듭니다.
 
 ## 폴더 구조
 
@@ -80,4 +84,4 @@ MIT. rhwp의 저작권 고지를 함께 유지합니다. 글꼴(OFL 등), AI 모
 
 ---
 
-Made by [Lunafrost](https://moonyth.app) · 같은 계열의 문서 도구: 도큐봄 · AlwaysPDF Tools
+Made by [Lunafrost](https://moonyth.app) · 같은 계열의 문서 도구: [도큐봄](https://docubom.com) · [Lunafrost AI 도구 모음](https://moonyth.app/tools)
