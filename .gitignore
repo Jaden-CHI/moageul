@@ -1,0 +1,24 @@
+node_modules/
+rhwp-studio/dist/
+output/
+*.log
+.DS_Store
+
+# Engine WASM comes from GitHub Releases (npm run fetch:engine) or scripts/build-engine.sh.
+pkg/
+# Local copies of release archives.
+release/
+
+# Secrets and local settings.
+.env
+.env.*
+.vercel/
+
+# Downloaded model weights never go in the repo (the app fetches them at runtime).
+*.gguf
+*.safetensors
+*.bin
+params_shard_*
+
+# Public corpus is fetched from the pinned provenance manifest.
+tests/corpus/public/

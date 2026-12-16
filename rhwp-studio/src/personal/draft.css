@@ -1,0 +1,66 @@
+#moa-writing #moa-draft-open {margin-left:auto;font-size:13px;padding:6px 10px;color:var(--accent-strong)}
+#moa-office #md-office-open {color:var(--accent-strong)}
+#moa-draft {width:min(936px,calc(100vw - 26px));max-height:calc(100dvh - 30px);padding:24px 28px 0}
+#moa-draft [hidden] {display:none!important}
+#moa-draft :is(header,footer,.md-row),#md-tabs {display:flex;align-items:center;gap:10px}
+#moa-draft :is(header,.md-row) {justify-content:space-between}
+#moa-draft h2 {margin:0}
+#moa-draft #md-close {font:24px/1 var(--font-family-ui);border:0;width:38px}
+#md-tabs {margin:14px 0 20px;border-bottom:1px solid var(--ui-border-light);gap:8px}
+#md-tabs button {border:none;border-radius:0;background:none;color:var(--ui-text-muted);padding:8px 17px}
+#md-tabs button[aria-pressed=true] {color:var(--accent-strong);box-shadow:inset 0 -2px var(--moa-red);font-weight:650}
+#moa-draft .md-columns {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.16fr);gap:26px}
+#moa-draft label {margin:0 0 12px}
+#moa-draft .md-row label {margin:0}
+#moa-draft textarea {box-sizing:border-box;display:block;width:100%;resize:vertical;min-height:72px;color:var(--ui-text);
+ font:400 15px/1.58 var(--font-family-ui);background:var(--ui-surface);border:1px solid var(--ui-border-strong);border-radius:4px;padding:10px 12px}
+#moa-draft .md-row button,#moa-draft #md-remove {border:0;color:var(--accent-strong);font-size:13px;min-height:32px;padding:4px 6px;background:transparent}
+#moa-draft .md-row button:hover,#md-tabs button:hover,#moa-draft #md-remove:hover {background:var(--ui-hover)}
+#md-length,#md-model,#md-privacy,#md-state,#md-warning,#md-meta small {font:400 13px/1.6 var(--font-family-ui);color:var(--ui-text-muted)}
+#md-length {text-align:right;margin-top:4px}
+#md-privacy {margin:15px 0 8px}
+#moa-draft summary {cursor:pointer;min-height:28px}
+#md-meta {margin-top:6px}
+#md-meta summary {font-weight:600;font-size:14px}
+#md-meta small {padding-left:4px}
+#md-meta .md-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#md-meta label {font-size:13px}
+#md-meta input {padding:7px 9px;font-size:14px}
+#md-sheet {padding:15px 20px 20px;background:var(--ui-surface-muted);border-radius:6px;align-self:start}
+#md-sheet .md-row {min-height:32px;margin-bottom:6px}
+#md-caption {font:700 18px/1.45 var(--moa-serif)}
+#md-output label:has(span) {margin:0;padding:15px 0;border-top:1px solid var(--ui-border-light);font-size:15px}
+#md-output label span {font:14px var(--moa-serif);margin-right:13px;color:var(--accent-strong)}
+#md-output p {font-size:14px}
+#md-output textarea {margin-top:4px;border-color:var(--ui-border)}
+#md-sheet #md-check {display:flex;gap:8px;font-weight:500;margin:14px 0 0;align-items:flex-start}
+#md-confirm {accent-color:var(--accent-primary);padding:0;width:17px;height:17px;margin:3px 0;flex:none}
+#md-warning {color:var(--accent-strong)}
+#moa-draft footer {position:sticky;bottom:0;background:var(--ui-surface);border-top:1px solid var(--ui-border-light);margin-top:16px;padding:15px 0 18px;justify-content:flex-end}
+#md-state {margin-right:auto}
+#moa-draft :focus-visible {outline:2px solid var(--focus-ring);outline-offset:2px}
+@media(max-width:720px) {
+ #moa-draft {padding:16px 15px 0}
+ #moa-draft .md-columns {grid-template-columns:100%;gap:15px}
+ #moa-draft footer {flex-wrap:wrap;gap:6px;padding:10px 0}
+ #md-state {width:100%}
+ #md-tabs {margin:7px 0 13px}
+ #md-sheet {padding:12px}
+ #moa-draft footer button {padding:7px 10px}
+ #moa-writing header {gap:5px} #moa-writing #moa-draft-open {padding:5px;font-size:12px}
+}
+@media(max-width:380px) {
+ #moa-writing h2 {font-size:18px}
+ #md-tabs button {padding-inline:12px}
+}
+
+#md-origin {margin:4px 0 18px;padding-bottom:12px;border-bottom:1px solid var(--ui-border-light);font:14px/1.5 var(--font-family-ui);color:var(--ui-text-muted);overflow-wrap:anywhere}
+#md-evidence {font:14px/1.6 var(--font-family-ui);margin-bottom:6px}
+#md-evidence summary {font-weight:600;color:var(--accent-strong)}
+#md-excerpts {max-height:170px;overflow:auto}
+#md-excerpts div {display:grid;grid-template-columns:60px minmax(0,1fr);gap:5px;padding:5px 0;border-top:1px solid var(--ui-border-light);overflow-wrap:anywhere}
+#md-excerpts small {color:var(--ui-text-muted);font-size:12px}
+#moa-draft[data-reply] .md-row label {margin-bottom:7px}
+#moa-draft[data-reply] #md-output textarea {min-height:48px}
+#moa-draft[data-reply] #md-privacy {margin:6px 0}
+#moa-draft[data-reply] #md-sheet {min-width:0}

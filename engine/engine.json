@@ -1,0 +1,12 @@
+{
+  "name": "moageul-engine",
+  "version": "0.9.2-m1",
+  "upstream": "https://github.com/edwardkim/rhwp",
+  "upstreamTag": "v0.9.2",
+  "upstreamCommit": "c5208776a4d6c53eb228ad240a5253f79934eb19",
+  "patch": "engine/rhwp-0.9.2.patch",
+  "wasmBindgen": "0.2.127",
+  "asset": "moageul-engine-0.9.2-m1.tar.gz",
+  "url": "https://github.com/Jaden-CHI/moageul/releases/download/engine-0.9.2-m1/moageul-engine-0.9.2-m1.tar.gz",
+  "sha256": "ca2846e9e9b6170d80838247b740a2e693d1e4f1c5187d640841987e5a92eb5e"
+}

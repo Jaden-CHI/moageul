@@ -1,0 +1,12 @@
+# gitleaks settings for moageul.
+# rhwp's AI settings tests use obviously fake API keys (sk-ant-api03-test…, sk-proj-e2e-…, AIzaSy-e2e-…).
+# Only those test folders are allowed; everything else is scanned with the default rules.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fake API keys in rhwp-studio unit and e2e tests"
+paths = [
+  '''rhwp-studio/tests/ai-[a-z-]+\.test\.ts''',
+  '''rhwp-studio/e2e/ai-[a-z-]+\.test\.mjs''',
+]

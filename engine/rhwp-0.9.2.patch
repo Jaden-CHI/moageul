@@ -1,0 +1,404 @@
+--- a/src/document_core/commands/document.rs
++++ b/src/document_core/commands/document.rs
+@@ -325,9 +325,22 @@
+             }
+             _ => None,
+         };
+-        document.provenance.stored_rows_before_hancom_2020 = last_saved
+-            .and_then(|saved| saved.version.split('.').next()?.parse::<u32>().ok())
+-            .is_some_and(|major| (1..11).contains(&major));
++        // An HWPX can embed an earlier HWP summary. A converted HWP still
++        // owns the XML rows, so use their generation when explicitly carried.
++        let source_rows = document.hwpx_origin_keeps_source_lines().then(|| {
++            document.extra_streams.iter().find_map(|(path, value)| {
++                if path != crate::model::document::HWPX_ROW_ERA_STREAM { return None; }
++                match value.as_slice() {
++                    b"legacy" => Some(true),
++                    b"modern" => Some(false),
++                    _ => None,
++                }
++            })
++        }).flatten();
++        document.provenance.stored_rows_before_hancom_2020 = source_rows.unwrap_or_else(|| {
++            last_saved.and_then(|saved| saved.version.split('.').next()?.parse::<u32>().ok())
++                .is_some_and(|major| (1..11).contains(&major))
++        });
+ 
+         // [Task #1001] HWP3 변환본의 ParaShape 단위 1/2 추가 보정
+         let activated_sections =
+@@ -489,6 +502,7 @@
+             print_bmp_full_color: false,
+             print_job_context: None,
+             measured_tables: Vec::new(),
++            unchanged_body_flow: false,
+             dirty_sections: storage
+                 .collect(std::iter::repeat_n(true, sec_count))
+                 .map_err(storage_error)?,
+@@ -817,6 +831,7 @@
+         use crate::model::control::Control;
+ 
+         let profile = document.layout_profile();
++        let xml_table_layout = document.hwpx_origin_keeps_source_lines();
+         let source_table_frames = !profile.session_edited()
+             && (profile.hwpx_stored_layout() || profile.hwp5_stored_pagination_layout());
+         let is_hwp3_variant = document.is_hwp3_variant;
+@@ -1677,7 +1692,10 @@
+                                         crate::model::shape::TextWrap::TopAndBottom
+                                     )
+                                     && t.common.height > 0
+-                                    && t.raw_ctrl_data.is_empty() =>
++                                    // A converted HWP has a binary control record even
++                                    // when the rows still follow the XML layout. Reserve
++                                    // the floating table band just as on XML import.
++                                    && (t.raw_ctrl_data.is_empty() || xml_table_layout) =>
+                             {
+                                 (
+                                     t.common.height as i32,
+--- a/src/document_core/commands/text_editing.rs
++++ b/src/document_core/commands/text_editing.rs
+@@ -1011,6 +1011,7 @@
+         self.composed = std::mem::take(&mut staged.composed);
+         self.render_normalization = std::mem::take(&mut staged.render_normalization);
+         self.measured_tables = std::mem::take(&mut staged.measured_tables);
++        self.unchanged_body_flow = false;
+         self.dirty_sections = std::mem::take(&mut staged.dirty_sections);
+         self.measured_sections = std::mem::take(&mut staged.measured_sections);
+         self.dirty_paragraphs = std::mem::take(&mut staged.dirty_paragraphs);
+@@ -1963,6 +1964,26 @@
+             self.apply_body_edit_through_picture_band(section_idx, para_idx, apply)?;
+ 
+         if !picture_band_applied {
++            // Preserve the stored table and page layout only across consecutive
++            // body-only edits with the same vertical footprint. Never reuse raw bytes.
++            let profile = self.effective_layout_profile();
++            let frame = |p: &Paragraph| {
++                let [line] = p.line_segs.as_slice() else { return None };
++                (line.line_height > 0 && line.segment_width > 0).then_some((
++                    line.vertical_pos, line.line_height, line.text_height,
++                    line.line_spacing, line.column_start, line.segment_width,
++                ))
++            };
++            let original = &self.document.sections[section_idx].paragraphs[para_idx];
++            let original_tag = original.line_segs.first().map(|l| l.tag).unwrap_or(0);
++            let source_origin = original.source_line_seg_vertical_pos.as_deref()
++                .and_then(|v| if let [origin] = v { Some(*origin) } else { None });
++            let before = if (profile.hwp5_stored_pagination_layout() || profile.hwpx_stored_layout())
++                && !profile.session_edited() {
++                frame(&self.document.sections[section_idx].paragraphs[para_idx])
++            } else {
++                None
++            };
+             // 편집 시 raw 스트림 무효화 (재직렬화 유도)
+             self.document.sections[section_idx].raw_stream = None;
+             apply(&mut self.document.sections[section_idx].paragraphs[para_idx]);
+@@ -1985,7 +2006,57 @@
+                 stored_end_for_reset,
+                 retained_origin,
+             );
++            let edited = &mut self.document.sections[section_idx].paragraphs[para_idx];
++            let unchanged = before.is_some() && before == frame(edited);
++            // An inline table pushed onto its own row by a short prefix
++            // retains an exact vertical anchor. Require a single inline object
++            // on the second row, separate from the preceding text.
++            let table_wrap = match edited.line_segs.as_slice() {
++                [head, tail] if head.text_start == 0 && tail.text_start > 0
++                    && head.line_height > 0 && tail.line_height > head.line_height
++                    && tail.vertical_pos == head.vertical_pos.saturating_add(head.line_height).saturating_add(head.line_spacing) => {
++                    let mut inline = edited.controls.iter().filter_map(|ctrl| match ctrl {
++                        Control::Table(t) if t.common.treat_as_char => Some(t.common.height),
++                        _ => None,
++                    });
++                    inline.next().is_some_and(|height|
++                        height > head.line_height as u32 && height <= tail.line_height as u32)
++                        && inline.next().is_none()
++                        && edited.char_offsets.iter().any(|&pos| pos < tail.text_start)
++                        && !edited.char_offsets.contains(&tail.text_start)
++                }
++                _ => false,
++            };
++            if unchanged && profile.hwpx_stored_layout() {
++                use crate::model::paragraph::LineSeg;
++                let line = &mut edited.line_segs[0];
++                if original_tag & LineSeg::TAG_IMPLEMENTATION_PROPERTY == 0 && line.text_start == 0 {
++                    line.tag &= !LineSeg::TAG_IMPLEMENTATION_PROPERTY;
++                    if let Some(origin) = source_origin {
++                        edited.source_line_seg_vertical_pos = Some(vec![origin]);
++                    }
++                }
++            }
++            // In HWP the two adjacent rows are serialized verbatim. Negative
++            // spacing belongs to the stored text row, including during editing.
++            let stored_wrap = table_wrap && !profile.session_edited()
++                && edited.line_segs[0].line_spacing < 0;
++            // Only sections using source frames omit rebuilt line coordinates
++            // on export. Use the same predicate as both writers. For sections
++            // that serialize these rows verbatim, retain their original tags.
++            if table_wrap && profile.hwpx_stored_layout()
++                && edited.source_line_seg_vertical_pos.is_none()
++                && crate::serializer::body_uses_source_line_frames(
++                    &self.document.sections[section_idx].paragraphs,
++                )
++            {
++                for line in &mut self.document.sections[section_idx].paragraphs[para_idx].line_segs {
++                    line.tag |= crate::model::paragraph::LineSeg::TAG_IMPLEMENTATION_PROPERTY;
++                }
++            }
+             self.recompose_paragraph(section_idx, para_idx);
++            self.unchanged_body_flow = (unchanged || stored_wrap)
++                && profile.hwp5_stored_pagination_layout();
+             self.paginate_if_needed();
+ 
+             for _ in 0..2 {
+--- a/src/document_core/converters/hwpx_to_hwp.rs
++++ b/src/document_core/converters/hwpx_to_hwp.rs
+@@ -2441,6 +2441,21 @@
+     context: ParagraphContext,
+     storage: &S,
+ ) -> Result<(), S::Error> {
++    // A zero current height in XML leaves the visible frame in charge.
++    // For inline horizontal rules the imported original size is only a
++    // drawing template. Writing that fallback as the current height would
++    // falsely reserve a text-height row above the following table.
++    if let ShapeObject::Line(line) = shape {
++        let attr = &mut line.drawing.shape_attr;
++        if line.common.treat_as_char && line.connector.is_none()
++            && attr.current_height_was_zero && attr.rotation_angle == 0
++            && line.common.height > 0 && (line.start.y == line.end.y || line.common.height == 1)
++            && line.common.height < attr.current_height
++        {
++            attr.current_height = line.common.height;
++        }
++    }
++
+     if context == ParagraphContext::MasterPage {
+         if let ShapeObject::Line(line) = shape {
+             materialize_master_page_line_rendering_size_ratio(line, report);
+@@ -3000,6 +3015,19 @@
+         } else {
+             crate::model::document::HWPX_ORIGIN_SOURCE_LINES
+         };
++        // The HWP summary can predate the XML producer. Preserve the one
++        // layout decision that would otherwise change at the format boundary.
++        if marker == crate::model::document::HWPX_ORIGIN_SOURCE_LINES {
++            let legacy = doc.provenance.stored_rows_before_hancom_2020;
++            let summary_legacy = crate::parser::hwp_summary::last_saved_with(&doc.extra_streams)
++                .and_then(|saved| saved.version.split('.').next()?.parse::<u32>().ok())
++                .is_some_and(|major| (1..11).contains(&major));
++            let key = crate::model::document::HWPX_ROW_ERA_STREAM;
++            if legacy != summary_legacy && !doc.extra_streams.iter().any(|(p, _)| p == key) {
++                let era = storage.copy_slice(if legacy { b"legacy" } else { b"modern" })?;
++                storage.push(&mut doc.extra_streams, (storage.string(key)?, era))?;
++            }
++        }
+         let path = storage.string(HWPX_ORIGIN_STREAM_PATH)?;
+         let data = storage.copy_slice(marker)?;
+         storage.push(&mut doc.extra_streams, (path, data))?;
+--- a/src/document_core/mod.rs
++++ b/src/document_core/mod.rs
+@@ -302,6 +302,9 @@
+     pub(crate) measured_tables: Vec<Vec<MeasuredTable>>,
+     /// 구역별 dirty 플래그 (true = 재페이지네이션 필요)
+     pub(crate) dirty_sections: Vec<bool>,
++    // A body text edit can invalidate the binary stream without changing any
++    // line frame. Keep pagination provenance separate from serializer reuse.
++    pub(crate) unchanged_body_flow: bool,
+     /// 구역별 측정 캐시 (증분 측정용)
+     pub(crate) measured_sections: Vec<MeasuredSection>,
+     /// 구역별 문단 dirty 비트맵.
+@@ -562,9 +565,13 @@
+     pub(crate) fn effective_layout_profile(
+         &self,
+     ) -> crate::model::provenance::LayoutCompatibilityProfile {
+-        self.document
+-            .layout_profile()
+-            .with_hangul2024_layout(self.hangul2024_compat)
++        let profile = self.document.layout_profile()
++            .with_hangul2024_layout(self.hangul2024_compat);
++        if self.unchanged_body_flow {
++            profile.with_session_edited(false)
++        } else {
++            profile
++        }
+     }
+ 
+     /// Rebuild the resolved-style aggregate with the document format's style
+@@ -699,6 +706,7 @@
+             print_bmp_full_color: false,
+             print_job_context: None,
+             measured_tables: Vec::new(),
++            unchanged_body_flow: false,
+             dirty_sections: Vec::new(),
+             measured_sections: Vec::new(),
+             dirty_paragraphs: Vec::new(),
+--- a/src/document_core/queries/rendering.rs
++++ b/src/document_core/queries/rendering.rs
+@@ -4882,6 +4882,7 @@
+     /// 렌더 정규화의 section revision은 구조/기하 변경을 뜻하므로 여기서는 유지한다.
+     /// 해당 path revision은 mutation 진입점에서 별도로 증가시킨다.
+     pub(crate) fn mark_section_pagination_dirty(&mut self, section_idx: usize) {
++        self.unchanged_body_flow = false;
+         if section_idx < self.dirty_sections.len() {
+             self.dirty_sections[section_idx] = true;
+         }
+@@ -5164,6 +5165,7 @@
+ 
+     /// 모든 구역을 dirty로 표시한다.
+     pub(crate) fn mark_all_sections_dirty(&mut self) {
++        self.unchanged_body_flow = false;
+         for d in &mut self.dirty_sections {
+             *d = true;
+         }
+--- a/src/model/document.rs
++++ b/src/model/document.rs
+@@ -52,6 +52,8 @@
+ /// 한컴은 미지의 루트 스트림을 무시하고(열림 계약 게이트로 검증), 한컴에서 재저장하면
+ /// 마커가 사라지며 그 문서는 진짜 native HWP5 가 되므로 시멘틱이 자기일관적이다.
+ pub const HWPX_ORIGIN_STREAM_PATH: &str = "/RhwpHwpxOrigin";
++/// Generation of preserved HWPX rows when it differs from the binary summary.
++pub(crate) const HWPX_ROW_ERA_STREAM: &str = "/RhwpHwpxRowEra";
+ 
+ /// [#8310] `/RhwpHwpxOrigin` 값 — 원본 HWPX 의 저장 줄 계약을 지닌 변환본.
+ ///
+--- a/src/parser/hwpx/section.rs
++++ b/src/parser/hwpx/section.rs
+@@ -1105,6 +1105,9 @@
+             // 텍스트에는 들어가지 않는다. fieldRange는 visual_text 좌표를 쓰므로 여기서
+             // 센티널 길이를 더하면 그 뒤 fieldBegin/fieldEnd가 두 글자 밀린다.
+             TITLE_MARK_PART_IGNORE | TITLE_MARK_PART_KEEP => {}
++            // Highlight boundaries are zero-width metadata, just as in visual_text
++            // below. Counting the sentinel shifts every subsequent field and wrap.
++            p if p.starts_with(MARKPEN_BEGIN_PART_PREFIX) || p == MARKPEN_END_PART => {}
+             _ => {
+                 visible_char_idx += part.chars().count();
+             }
+--- a/src/renderer/composer/inline_control_projection.inc.rs
++++ b/src/renderer/composer/inline_control_projection.inc.rs
+@@ -167,7 +167,14 @@
+         let Control::CharOverlap(co) = control else {
+             continue;
+         };
+-        let text = char_overlap_flow_text(&co.chars, storage)?;
++        // HWP stores a border glyph before the content. Composition paints
++        // the border independently. Keep the original wire data for export.
++        let content = match co.chars.split_first() {
++            Some((&prefix, rest)) if co.hwp_wire_chars && co.border_type != 0
++                && Some(prefix) == co.hwp_prefix() => rest,
++            _ => co.chars.as_slice(),
++        };
++        let text = char_overlap_flow_text(content, storage)?;
+         let stored_char_style_id = co
+             .char_shape_ids
+             .iter()
+--- a/src/renderer/layout/paragraph_layout.rs
++++ b/src/renderer/layout/paragraph_layout.rs
+@@ -7371,7 +7371,26 @@
+                 })
+             });
+             let object_baseline = stored_shape_center.unwrap_or(object_baseline);
++            // In a vertically centered text-only cell, half the stored
++            // text height is the alignment point, not a glyph baseline.
++            // Use the same centered text metric as a centered equation row
++            // when the saved text box still matches the painted type size.
++            let centered_cell_text = cell_ctx.is_some()
++                && !runs_all_whitespace && !has_tac_shape
++                && line_tac_offsets_for_width.is_empty() && word_line_size.is_none()
++                && para_style.is_some_and(|style| style.vertical_alignment == 2)
++                && para.is_some_and(|p| {
++                    p.line_segs.get(line_idx).is_some_and(|source| {
++                        source.text_height > 0
++                            && source.line_height == source.text_height
++                            && source.baseline_distance == source.text_height / 2
++                            && source.line_height == comp_line.line_height
++                            && source.baseline_distance == comp_line.baseline_distance
++                            && (hwpunit_to_px(source.text_height, self.dpi) - max_fs).abs() < 0.02
++                    })
++                });
+             let text_center = stored_equation_center
++                .or_else(|| centered_cell_text.then_some(stored_bl))
+                 .or(stored_shape_center.filter(|_| !runs_all_whitespace && max_fs > 0.0));
+             let baseline = if let Some(center) = text_center {
+                 center + max_fs * (0.85 - 0.5)
+--- a/src/renderer/layout.rs
++++ b/src/renderer/layout.rs
+@@ -17471,8 +17471,23 @@
+                                 }
+                                 _ => para_y_for_table,
+                             };
+-                            let line_top = if spacing_before > 0.0
+-                                && (drawn_line_top - para_y_for_table - spacing_before).abs() <= 0.5
++                            // A prefix may occupy a complete line before the
++                            // table. Advance from the table row only if its
++                            // painted origin confirms the stored baseline delta.
++                            // Otherwise the paragraph origin remains authoritative.
++                            let prefix_advance = para.line_segs.first().and_then(|head| {
++                                let delta = seg.vertical_pos.checked_sub(head.vertical_pos)?;
++                                (delta > 0 && para.char_offsets.first().is_some_and(|&pos| pos < seg.text_start)
++                                    && control_line_seg_index(para, control_index)
++                                        .and_then(|i| para.line_segs.get(i))
++                                        .is_some_and(|owner| std::ptr::eq(owner, seg)))
++                                    .then(|| hwpunit_to_px(delta, self.dpi))
++                            });
++                            let follows_prefix = prefix_advance.is_some_and(|delta| {
++                                (drawn_line_top - para_y_for_table - delta).abs() <= 0.5
++                            });
++                            let line_top = if follows_prefix || (spacing_before > 0.0
++                                && (drawn_line_top - para_y_for_table - spacing_before).abs() <= 0.5)
+                             {
+                                 drawn_line_top
+                             } else {
+--- a/src/renderer/typeset/controls/order.rs
++++ b/src/renderer/typeset/controls/order.rs
+@@ -516,8 +516,16 @@
+     // 원본 빈 carrier의 서로 다른 저장 줄은 같은 앵커가 아니다. TAC 보조 키가
+     // 앞 줄의 표를 뒤 줄 float 뒤로 보내지 않도록 paint와 같은 줄 소속을 먼저 쓴다.
+     // 같은 줄 안의 기존 정렬과 편집·합성 줄의 기존 경로는 유지한다.
++    // A remote edit invalidates the section stream, not the local order of
++    // a complete, unedited multi-row table-only carrier. Keep the floating
++    // table on its own stored row instead of placing it before both TAC rows.
++    let intact_table_rows = para.line_segs.len() > 1
++        && !para.cell_format_vpos_dirty
++        && para.controls.iter().all(|ctrl| matches!(ctrl, Control::Table(_)))
++        && para.line_segs.windows(2).all(|w| w[0].text_start < w[1].text_start);
+     let stored_control_lines = if !para.stored_text_partition_dirty
+-        && ((!flow.session_edited() && para.empty_control_stream_position(0).is_some())
++        && (((!flow.session_edited() || intact_table_rows)
++            && para.empty_control_stream_position(0).is_some())
+             || (!has_negative_para_float
+                 && !para.cell_format_vpos_dirty
+                 && fmt.computed_host_lines.is_none()
+--- a/src/renderer/typeset/section/flow.rs
++++ b/src/renderer/typeset/section/flow.rs
+@@ -145,7 +145,11 @@
+             // HWP5 컨테이너는 파서의 raw 출처 봉인으로 편집 여부를 확인할 수 있다.
+             // HWPX/원본 HWP3는 같은 출처 봉인이 없으므로 이 저장 증언 경로에 넣지 않는다.
+             // 편집 중 복제한 줄을 정상 저장 원점으로 믿지 않고 기존 소유자에 남긴다.
+-            if let Some(plan) = (st.profile.hwp5_container() && !st.profile.session_edited())
++            // A binary container carrying XML rows must use the same float
++            // host as HWPX. Creating an extra inline row moves the table below it.
++            if let Some(plan) = (st.profile.hwp5_container()
++                && !st.profile.hwpx_stored_layout()
++                && !st.profile.session_edited())
+                 .then(|| paragraphs.get(para_idx + 1))
+                 .flatten()
+                 .and_then(|next| {
+--- a/src/serializer/line_cache.rs
++++ b/src/serializer/line_cache.rs
+@@ -11,7 +11,7 @@
+ 
+ /// 본문에 원본 쪽·단 좌표가 있으면, 편집기가 다시 만든 줄은 그 좌표계를 보증할 수 없다.
+ /// HWPX의 선택적 줄 캐시를 생략하면 소비자가 자기 조판 결과로 경계를 정한다.
+-pub(super) fn body_uses_source_line_frames(paragraphs: &[Paragraph]) -> bool {
++pub(crate) fn body_uses_source_line_frames(paragraphs: &[Paragraph]) -> bool {
+     paragraphs
+         .iter()
+         .any(|para| para.source_line_seg_vertical_pos.is_some() || para.rebuilt_source_line_frame)
+--- a/src/serializer/mod.rs
++++ b/src/serializer/mod.rs
+@@ -18,6 +18,7 @@
+ pub mod hwpx;
+ mod hwpx_lineage_lines;
+ mod line_cache;
++pub(crate) use line_cache::body_uses_source_line_frames;
+ pub mod mini_cfb;
+ /// [#4100] 중첩 OLE CFB 의 스트림 교체 — 루트 CLSID 와 나머지 스트림을 보존한다.
+ pub mod ole_container;

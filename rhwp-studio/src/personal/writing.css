@@ -1,0 +1,37 @@
+#moa-writing {width:min(660px,calc(100vw - 24px));padding:24px 28px 0;max-height:calc(100dvh - 32px)}
+#moa-writing [hidden] {display:none!important}
+#moa-writing header,#mw-tools,#moa-writing footer {display:flex;align-items:center;justify-content:space-between;gap:12px}
+#moa-writing h2 {margin:0}
+#moa-writing #mw-close,#moa-writing #mw-toggle {border:none;background:none;color:var(--ui-text-secondary);padding:4px 6px}
+#moa-writing #mw-close {font:26px/1 var(--font-family-ui);width:38px}
+#moa-writing #mw-toggle {font-size:13px;color:var(--accent-strong)}
+#moa-writing :is(#mw-close,#mw-toggle):hover {background:var(--ui-hover)}
+#mw-scope,#mw-local,#mw-options small,.mw-caption {font:400 13px/1.55 var(--font-family-ui);color:var(--ui-text-muted)}
+#mw-read {background:var(--ui-surface-muted);padding:14px 18px 16px;border-radius:5px;margin-top:18px}
+#mw-preview {margin-top:6px;white-space:pre-wrap;max-height:24dvh;overflow:auto;font-size:16px;line-height:1.85}
+#mw-preview mark {background:var(--ui-accent-bg);color:var(--accent-strong);font-weight:600}
+#mw-sensitive,#mw-alert {margin-top:14px;font-size:14px;color:var(--accent-strong)}
+#mw-alert {margin-bottom:22px}
+#mw-tools {margin:14px 0 4px;font-size:14px;font-weight:600;min-height:38px}
+#mw-options label {display:grid;grid-template-columns:18px 64px 1fr;gap:10px;align-items:start;cursor:pointer;margin:0;
+  border-top:1px solid var(--ui-border-subtle);padding:12px 4px;font-size:15px;font-weight:400}
+#mw-options label:hover {background:var(--ui-surface-muted)}
+#mw-options input {width:17px;height:17px;accent-color:var(--accent-primary);margin:4px 0;padding:0}
+#mw-options label>span:first-of-type {color:var(--ui-text-muted);font-size:13px;line-height:25px}
+#mw-options label:has(:checked) b {color:var(--accent-strong)}
+#mw-options label>span:last-child {white-space:pre-wrap}
+#mw-options small {display:block;margin-top:2px}
+#moa-writing footer {position:sticky;bottom:0;margin-top:12px;padding:16px 0 20px;background:var(--ui-surface);border-top:1px solid var(--ui-border)}
+#mw-local {max-width:390px}
+#moa-writing #mw-apply {min-width:104px}
+#moa-writing :focus-visible {outline:2px solid var(--focus-ring);outline-offset:2px}
+#moa-dock #moa-writing-open svg {color:var(--accent-primary)}
+@media(max-width:520px){
+  #moa-writing {padding:16px 15px 0}
+  #moa-writing h2 {font-size:22px}
+  #mw-options label {gap:7px;grid-template-columns:18px 55px 1fr}
+  #mw-local {font-size:12px}
+  #mw-read {padding:10px 12px}
+  #moa-writing footer {padding:12px 0}
+  #moa-writing #mw-apply {min-width:86px}
+}
