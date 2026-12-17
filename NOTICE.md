@@ -34,4 +34,4 @@ AI 초안·회신·요약은 사용자의 브라우저 안에서만 실행됩니
 
 ## 브랜드
 
-"모아글" 이름과 앱 아이콘(`rhwp-studio/public/moageul.svg`)은 Lunafrost Studio의 표시입니다. 코드는 MIT로 자유롭게 쓸 수 있지만, 수정판을 배포할 때는 다른 이름과 아이콘을 사용해 주세요.
+"모아글" 이름과 앱 아이콘(`rhwp-studio/public/moageul.svg`, 여기서 만든 `rhwp-studio/public/icons/`의 PNG, `moageul-editorial.png`)은 Lunafrost Studio의 표시입니다. 코드는 MIT로 자유롭게 쓸 수 있지만, 수정판을 배포할 때는 다른 이름과 아이콘을 사용해 주세요.

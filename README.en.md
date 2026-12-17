@@ -6,7 +6,7 @@
 
 moageul is a browser editor for Korean HWP and HWPX documents, built for the paperwork of Korean public offices and companies. It opens and edits HWP/HWPX, starts new official letters from ready-made forms, pulls the requests and deadlines out of a received letter and drafts the reply. Parsing, editing, saving and AI drafting all run inside the browser; no document is sent to a server. Built on [rhwp](https://github.com/edwardkim/rhwp), MIT licensed.
 
-**[Try it → moonyth.app/tools/moageul](https://moonyth.app/tools/moageul)** · no install, no sign-up · desktop Chrome or Edge recommended
+**[Try it → moonyth.app/tools/moageul](https://moonyth.app/tools/moageul)** · no install, no sign-up · desktop Chrome or Edge recommended · or install it as an app for offline use and .hwp file opening
 
 [한국어](README.md) · **English**
 
@@ -27,6 +27,7 @@ The interface and the generated text are in Korean.
 | AI draft | Drafts letters, reports and minutes with an on-device model (Qwen3-1.7B on WebGPU). The first run downloads about 1 GB |
 | Writing review | Suggests fixes for the selected paragraph with reasons; you apply only the ones you pick |
 | Navigation and fields | Jump by page, heading or bookmark; list only the empty form fields |
+| Install as an app (PWA) | In Chrome or Edge, install it as an app: it opens without a network connection and opens .hwp/.hwpx files directly |
 
 Details: [usage (Korean)](docs/usage.md) · [what works and what doesn't (Korean)](docs/supported-features.md) · [roadmap (Korean)](docs/roadmap.md)
 
@@ -50,7 +51,7 @@ On macOS, `node scripts/launch.mjs` starts the server and opens the browser. The
 
 To build the engine yourself, install Rust (wasm32 target) and wasm-bindgen 0.2.127, then run `scripts/build-engine.sh`. It fetches rhwp at a pinned commit and applies the patch.
 
-## Scope and limits (0.1.0)
+## Scope and limits (0.2.0)
 
 - Open HWP/HWPX, new documents, text editing, the existing formatting and table tools, download copies as HWP/HWPX.
 - Input files up to 100 MB. That limit is not a speed guarantee for every 100 MB document.
@@ -65,6 +66,7 @@ To build the engine yourself, install Rust (wasm32 target) and wasm-bindgen 0.2.
 npm test          # save failure, cancel and change-race checks
 npm start         # keep running in another terminal
 npm run test:e2e  # open, edit, download and re-open on the real build
+npm run test:pwa  # installability, service worker, start with the server stopped (starts and stops its own server)
 ```
 
 Browser tests take the Chrome location from `CHROME_PATH`. The compatibility run over 56 public documents is `npm run corpus:fetch` then `npm run test:corpus`. Reports for each verification stage are in [docs/reports/](docs/reports/) (Korean). The demo GIF is rebuilt with `scripts/make-demo.mjs` and `scripts/make-demo-gif.sh`.

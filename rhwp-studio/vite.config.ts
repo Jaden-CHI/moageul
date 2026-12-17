@@ -1,11 +1,12 @@
 import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
 import { noticesPlugin } from '../scripts/license-notices.mjs';
+import { pwaPlugin } from '../scripts/pwa-plugin.mjs';
 const root = import.meta.dirname;
 export default defineConfig({
-  plugins: [noticesPlugin()],
+  plugins: [noticesPlugin(), pwaPlugin()],
   define: {
-    __APP_VERSION__: JSON.stringify('0.9.2 / 모아글 0.1.0'),
+    __APP_VERSION__: JSON.stringify('0.9.2 / 모아글 0.2.0'),
     __RHWP_DISABLE_EXTERNAL_WEBFONTS__: true,
     __RHWP_HWPCTRL__: false,
     __RHWP_AI__: false,

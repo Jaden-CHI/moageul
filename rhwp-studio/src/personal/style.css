@@ -66,6 +66,8 @@
   color:var(--ui-text); font:550 14px/1.4 var(--font-family-ui); cursor:pointer; white-space:nowrap;
 }
 #moa-bar button:first-child,#moa-bar #moa-help {border-color:transparent}
+#moa-bar button[hidden] {display:none}
+#moa-bar #moa-install {border-color:transparent; color:var(--ui-text-muted)}
 #moa-bar #moa-help {padding:7px; color:var(--ui-text-muted)}
 #moa-bar #moa-help svg {width:21px; height:21px}
 #moa-bar button:hover,.moa-dialog button:hover,#moa-intro button:hover {background:var(--ui-hover);color:var(--ui-text)}

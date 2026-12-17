@@ -6,7 +6,7 @@
 
 HWP·HWPX 문서를 열어 고치고, 실무 서식으로 새 공문을 만들고, 받은 공문의 요청 사항을 뽑아 회신 초안을 씁니다. 파싱·편집·저장·AI 작성이 모두 브라우저 안에서 일어나며 서버로 문서를 보내지 않습니다. [rhwp](https://github.com/edwardkim/rhwp) 기반, MIT 라이선스.
 
-**[바로 쓰기 → moonyth.app/tools/moageul](https://moonyth.app/tools/moageul)** · 설치·가입 없음 · Chrome·Edge 데스크톱 권장
+**[바로 쓰기 → moonyth.app/tools/moageul](https://moonyth.app/tools/moageul)** · 설치·가입 없음 · Chrome·Edge 데스크톱 권장 · 원하면 앱으로 설치해 오프라인·.hwp 파일 연결까지
 
 **한국어** · [English](README.en.md)
 
@@ -25,6 +25,7 @@ HWP·HWPX 문서를 열어 고치고, 실무 서식으로 새 공문을 만들�
 | AI 초안 | 공문·보고서·회의록 초안을 기기 안의 모델(Qwen3-1.7B, WebGPU)로 씁니다. 첫 실행에 약 1GB를 내려받습니다 |
 | 공문 교정 | 선택한 문단의 표현을 고칠 제안과 이유를 보여 주고, 고른 항목만 적용합니다 |
 | 탐색·누름틀 | 쪽·제목·책갈피 이동, 빈 누름틀만 골라 보기 |
+| 앱 설치(PWA) | Chrome·Edge에서 앱으로 설치하면 인터넷 없이 열리고, .hwp·.hwpx 파일을 앱으로 바로 엽니다 |
 
 자세한 사용법은 [docs/usage.md](docs/usage.md), 되는 것과 안 되는 것은 [docs/supported-features.md](docs/supported-features.md), 다음 계획은 [docs/roadmap.md](docs/roadmap.md)에 있습니다.
 
@@ -48,7 +49,7 @@ macOS에서는 `node scripts/launch.mjs`가 서버를 켜고 브라우저를 엽
 
 엔진을 직접 빌드하려면 Rust(wasm32 타깃)와 wasm-bindgen 0.2.127을 설치하고 `scripts/build-engine.sh`를 실행하세요. rhwp를 고정 커밋으로 받아 패치를 적용합니다.
 
-## 지원 범위와 한계 (0.1.0)
+## 지원 범위와 한계 (0.2.0)
 
 - HWP/HWPX 열기, 새 문서, 텍스트 편집, 기존 서식·표 편집 도구, HWP/HWPX 사본 다운로드.
 - 입력 파일 100MB 상한. 이 수치가 모든 100MB 문서의 성능을 보장하지는 않습니다.
@@ -63,6 +64,7 @@ macOS에서는 `node scripts/launch.mjs`가 서버를 켜고 브라우저를 엽
 npm test          # 저장 실패·취소·변경 경합
 npm start         # 별도 터미널에서 유지
 npm run test:e2e  # 실제 빌드에서 열기·수정·다운로드·재열기
+npm run test:pwa  # 앱 설치 조건, 서비스 워커, 서버를 끈 뒤 시작 (서버를 직접 띄우고 끕니다)
 ```
 
 브라우저 테스트는 `CHROME_PATH`로 Chrome 위치를 지정할 수 있습니다. 공공기관 공개 문서 56개로 한 호환성 검사는 `npm run corpus:fetch` 후 `npm run test:corpus`로 재현합니다. 단계별 검증 기록은 [docs/reports/](docs/reports/)에 있습니다. 데모 GIF는 `scripts/make-demo.mjs`와 `scripts/make-demo-gif.sh`로 다시 만듭니다.

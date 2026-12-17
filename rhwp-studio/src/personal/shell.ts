@@ -3,6 +3,7 @@ import { installDraft } from './draft';
 import { installWriting } from './writing';
 import { installOfficeTools, type OpenOfficeForm } from './office-tools';
 import { installEditingTools } from './editing-tools';
+import { installPwa } from './pwa';
 import type { CommandServices } from '../command/types';
 import type { CommandDispatcher } from '../command/dispatcher';
 import './style.css';
@@ -50,6 +51,7 @@ export function installPersonalShell(services: CommandServices, dispatcher: Comm
   const showReply=installDraft(services,openForm);
   installAnalysis(services,showReply);
   installOfficeTools(services, dispatcher, openForm);
+  installPwa();
   document.documentElement.dataset.moaReady = 'true';
   update();
 }
