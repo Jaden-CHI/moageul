@@ -2,9 +2,11 @@
 
 # moageul (모아글)
 
-**Open the official letter you received and draft the reply — HWP files in your browser. Your documents never leave your computer.**
+**Write HWP documents without Hancom Office — open, edit and save HWP/HWPX in your browser.**
 
-moageul is a browser editor for Korean HWP and HWPX documents, built for the paperwork of Korean public offices and companies. It opens and edits HWP/HWPX, starts new official letters from ready-made forms, pulls the requests and deadlines out of a received letter and drafts the reply. Parsing, editing, saving and AI drafting all run inside the browser; no document is sent to a server. Built on [rhwp](https://github.com/edwardkim/rhwp), MIT licensed.
+moageul is a browser editor for Korean HWP and HWPX documents, for when you need to write one and have no Hancom Office — on a Mac, or a PC without it. It opens and edits HWP/HWPX, starts new documents from blank or from report, minutes and letter forms, and saves as HWP. It also summarizes documents you receive and drafts text with an on-device AI. Parsing, editing, saving and AI drafting all run inside the browser; no document is sent to a server. Built on [rhwp](https://github.com/edwardkim/rhwp), MIT licensed.
+
+I built it because I had to write an HWP document and had nothing to write it with.
 
 **[Try it → moonyth.app/tools/moageul](https://moonyth.app/tools/moageul)** · no install, no sign-up · desktop Chrome or Edge recommended · or install it as an app for offline use and .hwp file opening
 
@@ -21,10 +23,10 @@ The interface and the generated text are in Korean.
 | Feature | What it does |
 |---|---|
 | Open, edit, save | Open HWP/HWPX, edit text, paragraphs, tables and pictures, save a copy as HWP or HWPX. Before download it re-opens the copy and compares text, objects and page layout |
-| Office forms | Start a cooperation letter, meeting minutes, work report or event plan. Styles, official-letter numbering, find and replace with preview |
+| New documents and forms | Start from a blank page or a work report, meeting minutes, event plan or official letter form. Styles, official-letter numbering, find and replace with preview |
+| Summarize what you receive | Lists requests, deadlines and required documents from up to 300 pages, each with its source page |
+| AI draft | Drafts reports, minutes and letters with an on-device model (Qwen3-1.7B on WebGPU). The first run downloads about 1 GB |
 | Reply draft | Finds the title, dates and requests in a received letter and starts the reply. Nothing is sent automatically |
-| Analysis and summary | Lists requests, deadlines and required documents from up to 300 pages, each with its source page |
-| AI draft | Drafts letters, reports and minutes with an on-device model (Qwen3-1.7B on WebGPU). The first run downloads about 1 GB |
 | Writing review | Suggests fixes for the selected paragraph with reasons; you apply only the ones you pick |
 | Navigation and fields | Jump by page, heading or bookmark; list only the empty form fields |
 | Install as an app (PWA) | In Chrome or Edge, install it as an app: it opens without a network connection and opens .hwp/.hwpx files directly |
@@ -33,7 +35,7 @@ Details: [usage (Korean)](docs/usage.md) · [what works and what doesn't (Korean
 
 ## Relationship to rhwp
 
-moageul is a distribution of [rhwp](https://github.com/edwardkim/rhwp) v0.9.2 (Edward Kim, MIT): it uses rhwp's engine and Studio editor and adds office-work features on top. The document engine carries the changes in [engine/rhwp-0.9.2.patch](engine/rhwp-0.9.2.patch); bug fixes will be offered back upstream. If you only need an HWP viewer or editor, a browser extension or a VS Code extension, start with rhwp.
+moageul is a distribution of [rhwp](https://github.com/edwardkim/rhwp) v0.9.2 (Edward Kim, MIT): it uses rhwp's engine and Studio editor and adds document-writing and office-work features on top. The document engine carries the changes in [engine/rhwp-0.9.2.patch](engine/rhwp-0.9.2.patch); bug fixes will be offered back upstream. If you only need an HWP viewer or editor, a browser extension or a VS Code extension, start with rhwp.
 
 ## Run it on your computer
 
