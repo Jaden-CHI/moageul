@@ -4,8 +4,8 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 dir="$root/output/demo"
 list="$dir/frames.txt"
-# seconds per frame: empty editor, letter, analysis, reply form, reviewed, new document
-durations=(1.2 2.0 3.0 2.2 3.0 3.5)
+# seconds per frame: empty editor, report form, new report, filled in, save as HWP, ready, saved
+durations=(1.0 2.2 1.8 3.2 2.0 1.6 3.0)
 : > "$list"
 for i in "${!durations[@]}"; do
   printf "file 'frame-%02d.png'\nduration %s\n" $((i+1)) "${durations[$i]}" >> "$list"

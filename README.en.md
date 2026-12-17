@@ -12,9 +12,9 @@ I built it because I had to write an HWP document and had nothing to write it wi
 
 [한국어](README.md) · **English**
 
-![Opening a received letter, finding its requests and deadline, and opening the reply as a new document](docs/demo.gif)
+![Starting a new document from the work-report form, filling it in, and saving it as an HWP file](docs/demo.gif)
 
-*Open a received letter → find requests and the deadline → reply draft → new document. The demo runs without WebGPU, so it uses the built-in reply form, on a made-up practice letter.*
+*New document from a form → fill it in → save as HWP → saved copy checked. Done in the browser alone, with no Hancom Office installed.*
 
 The interface and the generated text are in Korean.
 
